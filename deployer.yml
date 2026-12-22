@@ -1,0 +1,30 @@
+---
+- name: Déploiement de démonstration
+  hosts: all
+  gather_facts: true
+  vars:
+    version_app: "1.0.0"
+    dossier: /tmp/mon-app
+  tasks:
+    - name: Créer le dossier de l'application
+      ansible.builtin.file:
+        path: "{{ dossier }}"
+        state: directory
+        mode: "0755"
+
+    - name: Écrire la page d'accueil
+      ansible.builtin.copy:
+        dest: "{{ dossier }}/index.html"
+        content: |
+          <h1>Mon appli v{{ version_app }}</h1>
+          <p>Déployée par AWX le {{ ansible_date_time.date }} à {{ ansible_date_time.time }}</p>
+        mode: "0644"
+
+    - name: Relire le fichier déployé
+      ansible.builtin.command: cat {{ dossier }}/index.html
+      register: contenu
+      changed_when: false
+
+    - name: Afficher le résultat
+      ansible.builtin.debug:
+        msg: "{{ contenu.stdout_lines }}"
