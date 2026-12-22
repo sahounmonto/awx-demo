@@ -1,0 +1,8 @@
+---
+- name: Alerte en cas d'échec
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Signaler l'échec
+      ansible.builtin.debug:
+        msg: "ÉCHEC : la vérification a échoué, le déploiement est annulé."
