@@ -1,0 +1,27 @@
+---
+- name: Rapport d'inventaire de la machine
+  hosts: all
+  gather_facts: true
+  vars:
+    projet: "Lab AWX"
+
+  tasks:
+    - name: Annoncer le début du rapport
+      ansible.builtin.debug:
+        msg: "Démarrage du rapport pour le projet {{ projet }}"
+
+    - name: Résumer la machine
+      ansible.builtin.debug:
+        msg:
+          - "Nom de la machine : {{ ansible_hostname }}"
+          - "Système : {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "Processeurs : {{ ansible_processor_vcpus }}"
+          - "Mémoire totale : {{ ansible_memtotal_mb }} Mo"
+          - "Adresse IP : {{ ansible_default_ipv4.address | default('inconnue') }}"
+
+    - name: Vérifier qu'il y a assez de mémoire pour AWX
+      ansible.builtin.assert:
+        that:
+          - ansible_memtotal_mb >= 4000
+        success_msg: "OK : la machine a assez de mémoire"
+        fail_msg: "Attention : moins de 4 Go de RAM"
