@@ -1,0 +1,7 @@
+---
+- name: Déployer l'application web en conteneur
+  hosts: web
+  become: true
+  roles:
+    - docker
+    - webapp
