@@ -1,0 +1,32 @@
+---
+- name: Créer le dossier du site
+  ansible.builtin.file:
+    path: /opt/webapp
+    state: directory
+    mode: "0755"
+
+- name: Générer la page d'accueil depuis le modèle
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /opt/webapp/index.html
+    mode: "0644"
+
+- name: Lancer le conteneur
+  community.docker.docker_container:
+    name: "{{ webapp_name }}"
+    image: "{{ webapp_image }}"
+    state: started
+    restart_policy: unless-stopped
+    published_ports:
+      - "{{ webapp_port }}:80"
+    volumes:
+      - /opt/webapp:/usr/share/nginx/html:ro
+
+- name: Vérifier que le site répond
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ webapp_port }}"
+    status_code: 200
+  register: reponse
+  retries: 5
+  delay: 3
+  until: reponse.status == 200

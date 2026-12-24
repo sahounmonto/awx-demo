@@ -1,0 +1,5 @@
+---
+webapp_image: "nginx:1.27-alpine"
+webapp_port: 8080
+webapp_name: "web"
+webapp_message: "Déployé par AWX dans un conteneur Docker"
